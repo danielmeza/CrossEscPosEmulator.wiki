@@ -62,8 +62,28 @@ tcp.Stop();
 serial.Stop();
 ```
 
-## Browser transports (roadmap)
+## Browser transports (Web Serial / WebUSB)
 
-The desktop transports have browser equivalents on the roadmap — **Web Serial** and **WebUSB** behind
-the same `IPrinterResponder` seam — so the core logic stays identical. The [Blazor Web App](Blazor-Web-App)
-already renders pasted/uploaded ESC/POS today; live browser transports are the next step.
+The [Blazor Web App](Blazor-Web-App) has the browser equivalents of these transports — **Web Serial**
+and **WebUSB** — behind the same `IPrinterResponder` seam, so the receive → `FeedEscPos` → respond logic
+is identical to the desktop ones:
+
+| Browser | Desktop analogue | API |
+| --- | --- | --- |
+| `WebSerialTransport` | `SerialServer` | [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) |
+| `WebUsbTransport` | `UsbPrinter` | [WebUSB API](https://developer.mozilla.org/en-US/docs/Web/API/USB) |
+
+Both derive from a small `WebTransportBase` that owns the JS-interop plumbing: a `DotNetObjectReference`
+the JS calls back into with received bytes (`OnDataReceived` → `EmulatorHost.FeedLive`), and a
+fire-and-forget `Send` that writes status replies back out. Bytes cross the boundary as `Uint8Array`
+both ways (Blazor's native byte-array interop — no base64).
+
+```
+[device] --bytes--> transports.js (read loop) --Uint8Array--> OnDataReceived --> FeedEscPos
+[device] <--bytes-- transports.js (write)     <--Uint8Array-- Send            <-- IPrinterResponder
+```
+
+**Requirements:** a Chromium browser (Chrome / Edge), a **secure context** (HTTPS or `localhost`), and a
+**user gesture** to open the device picker. Direction note: the browser is the *host*, so WebUSB reads a
+device's bulk **IN** endpoint (incoming ESC/POS) and writes status to bulk **OUT** — suited to
+devices/adapters that stream ESC/POS to the host.

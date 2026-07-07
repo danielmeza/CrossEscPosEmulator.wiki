@@ -54,6 +54,23 @@ public void UseBackend(string id)
 }
 ```
 
+## Live connections (Web Serial / WebUSB)
+
+Beyond paste/upload, the app can receive a **live ESC/POS session** from real hardware via the
+**Web Serial** and **WebUSB** APIs — the browser analogue of the desktop transports. The *Live
+connections* panel exposes a **Connect** button for each; a connected device streams ESC/POS straight
+into the emulator and the printer's status replies (`DLE EOT`, `GS r`, Automatic Status Back — driven by
+the state panel) go back over the same link.
+
+- `WebSerialTransport` ⇄ `SerialServer`, `WebUsbTransport` ⇄ `UsbPrinter` — both implement
+  `IReceiptTransport : IPrinterResponder` and feed `EmulatorHost.FeedLive`, so the core logic is
+  identical to desktop.
+- Needs a **Chromium** browser, a **secure context** (HTTPS or `localhost`), and a **user gesture** for
+  the device picker. Feature-detected — the buttons show *unsupported* where the API is absent.
+
+See **[Transports → Browser transports](Transports#browser-transports-web-serial--webusb)** for the data
+flow and the WebUSB endpoint-direction note.
+
 ## Publish
 
 ```sh
