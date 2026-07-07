@@ -7,7 +7,7 @@
 | Backend | Package | Best for |
 | --- | --- | --- |
 | **SkiaSharp** (default) | `CrossEscPos.Rendering.Skia` | Desktop / server — fast native rasterization |
-| **ImageSharp** (managed) | `CrossEscPos.Rendering.ImageSharp` | Blazor WASM / anywhere native deps are unwanted — no native relink, byte-compatible output |
+| **ImageSharp** (managed) | `CrossEscPos.Rendering.ImageSharp` | the browser (WASM) / anywhere native deps are unwanted — no native relink, byte-compatible output |
 
 Both embed the same monospace font (JetBrains Mono, OFL) and produce the **same receipts**; a host picks
 one and injects it. Want to write your own? See **[Adding a Render Backend](Adding-a-Render-Backend)**.
@@ -44,13 +44,13 @@ var typefaces    = new SkiaTypefaceProvider();   // ITypefaceProvider (fonts emb
 var encoder      = new SkiaImageEncoder();       // IImageEncoder (PNG)
 ```
 
-Backed by native `libSkiaSharp`. In Blazor WASM this needs the `wasm-tools` workload and a native relink
+Backed by native `libSkiaSharp`. In the browser (WASM) this needs the `wasm-tools` workload and a native relink
 of the runtime (a larger `dotnet.native.wasm`).
 
 ## The ImageSharp backend (100% managed)
 
 Same three types, same output — but pure managed code, so **no native dependency**. It loads like any
-other assembly and runs in **Blazor WASM with no native relink**.
+other assembly and runs in **the browser (WASM) with no native relink**.
 
 ```csharp
 using CrossEscPos.Rendering.ImageSharp;
@@ -61,8 +61,9 @@ var encoder      = new ImageSharpImageEncoder();
 ```
 
 Everything downstream (`ReceiptPrinter`, `Render()`, encoding) is identical — only the injected triple
-differs. The **[Blazor Web App](Blazor-Web-App)** switches between the two engines at runtime to prove
-the output matches.
+differs. The desktop app **selects the backend at runtime** (`--render skia` / `--render imagesharp`),
+and the two engines are **byte-compatible** — the managed ImageSharp output matches Skia, which is the
+whole point of keeping the managed path.
 
 ## Exporting
 

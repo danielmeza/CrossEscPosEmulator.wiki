@@ -10,7 +10,7 @@
 - [Adding a Render Backend](Adding-a-Render-Backend)
 - [Transports](Transports)
 - [Controls](Controls)
-- [Blazor Web App](Blazor-Web-App)
+- [Browser App](Browser-App)
 
 **Links**
 - [Repository](https://github.com/danielmeza/CrossEscPosEmulator)

@@ -9,7 +9,7 @@ dotnet add package CrossEscPos.Core
 dotnet add package CrossEscPos.Rendering.Skia
 ```
 
-Prefer a **fully managed** backend (no native dependency — needed for Blazor WASM without a native
+Prefer a **fully managed** backend (no native dependency — needed for the browser (WASM) without a native
 relink)? Swap the render package for `CrossEscPos.Rendering.ImageSharp`; everything below is identical
 apart from the `Skia*` type names becoming `ImageSharp*`.
 
@@ -72,4 +72,4 @@ foreach (var receipt in printer.ReceiptStack)
 - **[Rendering & Backends](Rendering-and-Backends)** — exporting, stacking, and the two backends.
 - **[Controls](Controls)** — show receipts live in an Avalonia app.
 - **[Transports](Transports)** — feed the printer over TCP / serial / USB instead of a file.
-- **[Blazor Web App](Blazor-Web-App)** — the same pipeline, in the browser.
+- **[Browser App](Browser-App)** — the same pipeline, in the browser.

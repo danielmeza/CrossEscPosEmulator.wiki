@@ -8,7 +8,7 @@ cover / drawer / error states.
 It ships as **four things**:
 
 - a cross-platform **desktop app** (Avalonia + .NET 10 — Windows, macOS, Linux),
-- a **Blazor web app** that runs the emulator in the browser,
+- a **browser app** (Avalonia WASM) that runs the emulator in the browser,
 - a **headless core** you can embed (ESC/POS bytes → PNG, no UI), and
 - **NuGet packages** for each layer, so you take only what you need.
 
@@ -21,7 +21,7 @@ It ships as **four things**:
 - **[Adding a Render Backend](Adding-a-Render-Backend)** — step-by-step, using the ImageSharp backend as the worked sample.
 - **[Transports](Transports)** — feed the emulator over TCP / serial / USB.
 - **[Controls](Controls)** — the reusable Avalonia `ReceiptView` / `PrinterStatePanel`.
-- **[Blazor Web App](Blazor-Web-App)** — render ESC/POS in the browser; switch engines at runtime.
+- **[Browser App](Browser-App)** — render ESC/POS in the browser; switch engines at runtime.
 
 ## The mental model
 
@@ -54,7 +54,7 @@ dotnet add package CrossEscPos.Rendering.ImageSharp
 
 ```sh
 dotnet run --project src/CrossEscPos.App.Desktop        # native desktop emulator
-dotnet run --project samples/CrossEscPos.Web            # Blazor web emulator (pick the engine)
+dotnet run --project samples/CrossEscPos.Host             # browser app + SignalR host (one origin)
 dotnet run --project samples/CrossEscPos.Headless -- ticket.escpos out.png   # ESC/POS → PNG
 ```
 

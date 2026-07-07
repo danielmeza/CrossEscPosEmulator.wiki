@@ -8,7 +8,7 @@ the headless emulator, a render backend, the transports, and/or the Avalonia con
 | **CrossEscPos.Abstractions** | Backend-agnostic contracts: `IReceiptCanvas`, `IReceiptImage`, `IReceiptImageFactory`, `ITypefaceProvider`, `IImageEncoder`, `IReceiptPrintable`, `IPrinterResponder` | — |
 | **CrossEscPos.Core** | The headless ESC/POS emulator: `ReceiptPrinter`, the interpreter, the receipt document model, barcode/QR | Abstractions |
 | **CrossEscPos.Rendering.Skia** | The default render backend (SkiaSharp, native); fonts embedded | Abstractions |
-| **CrossEscPos.Rendering.ImageSharp** | A 100% managed render backend (ImageSharp) — no native dependency, runs in Blazor WASM with no native relink; byte-compatible output with Skia | Abstractions |
+| **CrossEscPos.Rendering.ImageSharp** | A 100% managed render backend (ImageSharp) — no native dependency, runs in the browser (WASM) with no native relink; byte-compatible output with Skia | Abstractions |
 | **CrossEscPos.Transports** | TCP / serial / USB transports that feed a printer (desktop) | Core |
 | **CrossEscPos.Controls** | Reusable Avalonia controls: `ReceiptView`, `PrinterStatePanel` | Core, Avalonia |
 
@@ -40,10 +40,10 @@ flowchart BT
 | | `Rendering.Skia` | `Rendering.ImageSharp` |
 | --- | --- | --- |
 | Implementation | native `libSkiaSharp` | 100% managed (SixLabors.ImageSharp) |
-| Blazor WASM | needs `wasm-tools` + native relink (~23 MB runtime) | **just works** — no native relink |
+| Browser (WASM) | needs `wasm-tools` + native relink (~23 MB runtime) | **just works** — no native relink |
 | Speed | faster (native raster) | fine for receipt rendering |
 | Output | reference | byte-compatible with Skia |
-| Default in | desktop app, server | Blazor web app |
+| Default in | desktop app, server | browser app |
 
 Both embed JetBrains Mono and produce the same receipts. See **[Rendering & Backends](Rendering-and-Backends)**.
 

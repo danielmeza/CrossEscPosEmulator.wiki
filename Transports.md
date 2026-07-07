@@ -62,28 +62,49 @@ tcp.Stop();
 serial.Stop();
 ```
 
-## Browser transports (Web Serial / WebUSB)
+## Browser transports
 
-The [Blazor Web App](Blazor-Web-App) has the browser equivalents of these transports — **Web Serial**
-and **WebUSB** — behind the same `IPrinterResponder` seam, so the receive → `FeedEscPos` → respond logic
-is identical to the desktop ones:
+The [Browser App](Browser-App) implements the same `IPrinterResponder` seam over browser APIs
+(`CrossEscPos.Transports.Browser`), so the receive → `FeedEscPos` → respond logic is identical to the
+desktop ones. There are three:
 
-| Browser | Desktop analogue | API |
+| Browser transport | Desktop analogue | API |
 | --- | --- | --- |
-| `WebSerialTransport` | `SerialServer` | [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) |
-| `WebUsbTransport` | `UsbPrinter` | [WebUSB API](https://developer.mozilla.org/en-US/docs/Web/API/USB) |
+| `WebTransport` (`"serial"`) | `SerialServer` | [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) |
+| `WebTransport` (`"usb"`) | `UsbPrinter` | [WebUSB API](https://developer.mozilla.org/en-US/docs/Web/API/USB) (CDC-ACM serial polyfill) |
+| `SignalRTransport` | `NetServer` (TCP) | [SignalR](https://learn.microsoft.com/aspnet/core/signalr) → the host's TCP listener |
 
-Both derive from a small `WebTransportBase` that owns the JS-interop plumbing: a `DotNetObjectReference`
-the JS calls back into with received bytes (`OnDataReceived` → `EmulatorHost.FeedLive`), and a
-fire-and-forget `Send` that writes status replies back out. Bytes cross the boundary as `Uint8Array`
-both ways (Blazor's native byte-array interop — no base64).
+**Web Serial / WebUSB.** A shared `transports.js` owns the device I/O; the Avalonia WASM head bridges to
+it with `[JSImport]`/`[JSExport]` (the raw browser interop Avalonia uses). Bytes cross the boundary as
+**base64** (received bytes → `DeliverData`; outgoing status via `crossescpos.write`), keeping the interop
+marshaling trivial:
 
 ```
-[device] --bytes--> transports.js (read loop) --Uint8Array--> OnDataReceived --> FeedEscPos
-[device] <--bytes-- transports.js (write)     <--Uint8Array-- Send            <-- IPrinterResponder
+[device] --bytes--> transports.js (read loop) --base64--> DeliverData --> FeedEscPos
+[device] <--bytes-- transports.js (write)     <--base64-- Send        <-- IPrinterResponder
 ```
 
 **Requirements:** a Chromium browser (Chrome / Edge), a **secure context** (HTTPS or `localhost`), and a
 **user gesture** to open the device picker. Direction note: the browser is the *host*, so WebUSB reads a
-device's bulk **IN** endpoint (incoming ESC/POS) and writes status to bulk **OUT** — suited to
-devices/adapters that stream ESC/POS to the host.
+device's bulk **IN** endpoint (incoming ESC/POS) and writes status to bulk **OUT**.
+
+## Browser TCP over SignalR
+
+A browser can't open a raw **TCP** listen socket, so `SignalRTransport` connects to the broker in
+[`samples/CrossEscPos.Host`](Browser-App) and asks it to open one on the emulator's behalf. The hub is
+strongly typed on both ends via `CrossEscPos.Bridge`:
+
+- `IBridgeServer` — what a client calls: `AttachEmulator(address, port)`, `SendToEmulator(bytes)`,
+  `ReplyToSender(bytes)`. The hub is `Hub<IBridgeClient>` implementing this; clients call it through a
+  shared `BridgeServerProxy` (no magic strings).
+- `IBridgeClient` — what the server calls back: `ReceiveEscPos(bytes)`, `ReceiveStatus(bytes)`.
+
+On connect the emulator sends `AttachEmulator(address, port)`; the host opens a **per-session
+`TcpListener`** there (throwing if the port can't be bound). POS software that connects to that port —
+or the in-page Monitor over SignalR — has its jobs delivered to the emulator, and the emulator's status
+replies routed back. The listener is torn down on disconnect and re-opened after an automatic reconnect.
+
+```
+[POS] --TCP--> Host listener --ReceiveEscPos--> emulator --ReplyToSender--> Host --TCP--> [POS]
+[Monitor] --SendToEmulator--> Host --ReceiveEscPos--> emulator --ReplyToSender--> Host --ReceiveStatus--> [Monitor]
+```

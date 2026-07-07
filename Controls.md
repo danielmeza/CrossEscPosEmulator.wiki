@@ -101,5 +101,7 @@ Bitmap bmp = receiptImage.ToAvaloniaBitmap(encoder);
 
 ## Not using Avalonia?
 
-The controls are Avalonia-specific, but the **model** underneath them isn't. In a Blazor app you mirror
-them as Razor components over the same `Receipt` / `PrinterState` — see the [Blazor Web App](Blazor-Web-App).
+These controls are Avalonia, and they run unchanged in the browser — the [Browser App](Browser-App) is
+the same Avalonia app compiled to WebAssembly, so there's nothing to re-mirror. If you're on a non-Avalonia
+UI stack, the **model** underneath (`Receipt` / `PrinterState`) is plain and portable — render it however
+your framework prefers.
