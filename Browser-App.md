@@ -52,10 +52,12 @@ renders them all. In the browser you get:
 - **Web Serial** — connect to a serial device (choose the baud), via the [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API).
 - **WebUSB** — connect to a USB device, via the [WebUSB API](https://developer.mozilla.org/en-US/docs/Web/API/USB) (with a CDC-ACM serial polyfill for USB-serial adapters).
 - **TCP proxy (SignalR)** — the browser can't open a raw TCP socket, so the emulator asks the host to
-  open one for it. Set **Proxy URL** (defaults to the served origin), a **Listen address**, and a
-  **Listen port**; on Connect the host opens a per-session `TcpListener` there. POS software connecting
-  to that port streams ESC/POS to the in-page emulator, and the printer's status replies flow back. The
-  listener is torn down when you disconnect, and re-opened after an automatic reconnect.
+  open one for it. This **auto-connects on load** (matching the desktop's auto-started TCP listener): the
+  emulator attaches to the hub and the host opens a per-session `TcpListener` on the **Listen address** +
+  **Listen port** (default `0.0.0.0:9100`) with no manual step. POS software connecting to that port
+  streams ESC/POS to the in-page emulator, and the printer's status replies flow back. Adjust the fields
+  and reconnect to change them; the listener is torn down on disconnect and re-opened on reconnect. (Auto-
+  connect quietly no-ops when the app is served without the host, e.g. a bare dev server.)
 
 See **[Transports → Browser transports](Transports#browser-transports)** for the data flow and the
 strongly-typed hub contract.
