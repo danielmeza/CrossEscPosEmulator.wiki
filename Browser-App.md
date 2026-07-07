@@ -69,6 +69,8 @@ buzzer) and status display are identical; the transports are the browser-appropr
 
 - **SignalR proxy** — round-trips through the host to the **in-page emulator** (status parsed from the
   4-byte Automatic Status Back block); no native transport needed.
+- **Network (TCP)** — the browser can't open a raw socket, so the host **dials a real network printer**
+  (host + port) on its behalf and bridges the job + status back — the equivalent of the desktop TCP mode.
 - **Web Serial** — sends to a real serial device (pick the baud; the browser's port picker selects it).
 - **WebUSB** — sends to a real USB device (paired devices are listed by VID:PID; the picker pairs new ones).
 
