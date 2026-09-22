@@ -1,27 +1,46 @@
-# CrossEscPos
+# CrossEscPos documentation
 
-A cross-platform **ESC/POS receipt-printer emulator** and a set of layered, independently-usable
-**.NET libraries**. It emulates a networked/serial/USB receipt printer so you can test the ESC/POS your
-POS software emits — rendering the resulting receipts, answering status queries, and simulating paper /
-cover / drawer / error states.
+CrossEscPos emulates a networked, serial or USB receipt printer so you can test the ESC/POS your
+point-of-sale software sends. It renders the receipts, answers status queries, and simulates paper,
+cover, drawer and error states. It ships as:
 
-It ships as **four things**:
+- a desktop app for Windows, macOS and Linux (Avalonia 12, .NET 10),
+- the same app in the browser (Avalonia WebAssembly),
+- a headless core you can embed (ESC/POS bytes to PNG, no UI), and
+- NuGet packages for each layer, so you take only what you need.
 
-- a cross-platform **desktop app** (Avalonia + .NET 10 — Windows, macOS, Linux),
-- a **browser app** (Avalonia WASM) that runs the emulator in the browser,
-- a **headless core** you can embed (ESC/POS bytes → PNG, no UI), and
-- **NuGet packages** for each layer, so you take only what you need.
+These pages are the project's long-form documentation. They are also published as the
+[wiki](https://github.com/danielmeza/CrossEscPosEmulator/wiki); edit them in `docs/`, because the wiki is
+regenerated from here.
 
-## Start here
+## Using the emulator
 
-- **[Getting Started](Getting-Started)** — render your first ticket headless, in ~15 lines.
-- **[Packages](Packages)** — what each library gives you and how they fit together.
-- **[Core Emulator](Core-Emulator)** — feeding ESC/POS, receipts, printer state, status replies, events.
-- **[Rendering & Backends](Rendering-and-Backends)** — the Skia and managed ImageSharp backends, exporting PNGs.
-- **[Adding a Render Backend](Adding-a-Render-Backend)** — step-by-step, using the ImageSharp backend as the worked sample.
-- **[Transports](Transports)** — feed the emulator over TCP / serial / USB.
-- **[Controls](Controls)** — the reusable Avalonia `ReceiptView` / `PrinterStatePanel`.
-- **[Browser App](Browser-App)** — render ESC/POS in the browser; switch engines at runtime.
+- [Using the app](Using-the-App): the Monitor test client, the printer state panel, exporting PNGs,
+  choosing the render backend.
+- [Connecting](Connecting): TCP and serial, environment variables, and testing serial without hardware.
+- [Browser app](Browser-App): the browser version, its transports, and the SignalR host for TCP.
+- [Supported commands](Supported-Commands): the emulated printer, the ESC/POS it understands, and
+  what is missing.
+- [ESC/POS notes](ESC-POS-Notes): quirks found while implementing commands.
+
+## Using the libraries
+
+- [Getting started](Getting-Started): render your first ticket headless in about 15 lines.
+- [Packages](Packages): what each library gives you and how they fit together.
+- [Core emulator](Core-Emulator): feeding ESC/POS, receipts, printer state, status replies, events.
+- [Rendering and backends](Rendering-and-Backends): the Skia and managed ImageSharp backends, exporting.
+- [Adding a render backend](Adding-a-Render-Backend): step by step, using the ImageSharp backend as
+  the worked example.
+- [Transports](Transports): feed the emulator over TCP, serial or USB.
+- [Controls](Controls): the reusable Avalonia `ReceiptView` and `PrinterStatePanel`.
+
+## Working on CrossEscPos
+
+- [Architecture](Architecture): the packages, one app with two heads, and the bundled font.
+- [Building and testing](Building-and-Testing): build every head, run the tests, and how releases,
+  the site and this wiki are published.
+- [From WPF to Avalonia](https://github.com/danielmeza/CrossEscPosEmulator/blob/main/README.md#from-wpf-to-avalonia-what-the-migration-cost): what porting the
+  original WPF app took.
 
 ## The mental model
 
@@ -37,29 +56,5 @@ flowchart TD
     backend -. "IReceiptImageFactory + ITypefaceProvider" .-> printer
 ```
 
-`Core` knows **nothing** about SkiaSharp or Avalonia. You — the host — pick a render backend and inject
-it. That is the whole design: the **emulation is portable** (headless, server, WASM) and the
-**rendering is swappable**.
-
-## Install
-
-```sh
-dotnet add package CrossEscPos.Core
-dotnet add package CrossEscPos.Rendering.Skia        # native SkiaSharp (desktop default)
-# …or the managed, WASM-safe backend:
-dotnet add package CrossEscPos.Rendering.ImageSharp
-```
-
-## Run the apps
-
-```sh
-dotnet run --project src/CrossEscPos.App.Desktop        # native desktop emulator
-dotnet run --project samples/CrossEscPos.Host             # browser app + SignalR host (one origin)
-dotnet run --project samples/CrossEscPos.Headless -- ticket.escpos out.png   # ESC/POS → PNG
-```
-
----
-
-> This project began as a cross-platform port of
-> [roydejong/EscPosEmulator](https://github.com/roydejong/EscPosEmulator) (a Windows/WPF app), migrated
-> to Avalonia + .NET 10 and extended with barcode/QR rendering, transports, and a swappable render layer.
+`Core` knows nothing about SkiaSharp or Avalonia. The host picks a render backend and injects it, so the
+emulation is portable (headless, server, WebAssembly) and the rendering is swappable.

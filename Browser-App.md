@@ -64,7 +64,7 @@ strongly-typed hub contract.
 
 ## Monitor
 
-The [Monitor test-client](Getting-Started#monitor) is shared too — click **Open monitor…** to show it as
+The [Monitor test-client](Using-the-App#monitor-built-in-test-client) is shared too — click **Open monitor…** to show it as
 an in-page overlay. It has the **same multi-transport UI as desktop**: pick a transport and drive a
 printer with it. Its test jobs (sample receipt, barcodes, QR/PDF417/DataMatrix/Aztec, cut, drawer,
 buzzer) and status display are identical; the transports are the browser-appropriate ones:
